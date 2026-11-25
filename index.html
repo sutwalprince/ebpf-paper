@@ -3,21 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ebpf_papers — a catalog of eBPF systems research</title>
+<title>eBPF Papers: a searchable catalog of eBPF research</title>
+<meta name="description" content="A searchable catalog of eBPF and kernel-extension research papers, with summaries, venues and links. Filter by category, author, venue or year.">
+<link rel="canonical" href="https://ebpf.sutwalprince.in/">
+<meta property="og:site_name" content="eBPF Papers">
+<meta property="og:type" content="website">
+<meta property="og:title" content="eBPF Papers: a searchable catalog of eBPF research">
+<meta property="og:description" content="A searchable catalog of eBPF and kernel-extension research papers, with summaries, venues and links.">
+<meta property="og:url" content="https://ebpf.sutwalprince.in/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"eBPF Papers","url":"https://ebpf.sutwalprince.in/","description":"A searchable catalog of eBPF and kernel-extension research papers."}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap header-inner">
+    <a class="site-home" href="https://sutwalprince.in/">devprince</a>
     <div class="header-row">
       <div class="brand">
         <span class="brand-mark">$</span>
         <h1>ebpf_papers</h1>
       </div>
       <div class="header-actions">
+        <a id="login-link" class="btn btn-ghost" href="https://sutwalprince.in/login?site=ebpf&amp;path=/" hidden>log in to edit</a>
         <span id="dirty-indicator" class="dirty-indicator admin-only" hidden style="display:none">&#9679; unsaved changes</span>
         <button id="export-btn" class="btn btn-ghost admin-only" type="button" style="display:none">export papers.json</button>
         <button id="import-json-btn" class="btn btn-ghost admin-only" type="button" style="display:none">{ } import JSON</button>
@@ -89,19 +100,19 @@
 
 </main>
 
-<!-- <footer class="site-footer">
+<footer class="site-footer">
   <div class="wrap">
-    <p>data lives in <code>papers.json</code> &mdash; see <code>README.md</code> for the schema and how to add papers.</p>
+    <p><a href="/papers">browse the full list of papers</a></p>
   </div>
-</footer> -->
+</footer>
 
 <dialog id="paper-modal" class="paper-modal">
   <div class="modal-head">
     <h2 id="modal-title">add paper</h2>
-    <button id="modal-close-x" class="modal-close-x" type="button" aria-label="close" onclick="this.closest('dialog').close()">&times;</button>
+    <button id="modal-close-x" class="modal-close-x" type="button" aria-label="close">&times;</button>
   </div>
 
-  <form id="paper-form" class="paper-form" onsubmit="return false;">
+  <form id="paper-form" class="paper-form">
     <div id="form-error" class="form-error" role="alert" hidden></div>
 
     <label class="field">
@@ -172,7 +183,7 @@
 <dialog id="json-import-modal" class="paper-modal json-import-modal">
   <div class="modal-head">
     <h2 id="json-modal-title"><span class="json-icon">{ }</span> import paper from JSON</h2>
-    <button class="modal-close-x" type="button" aria-label="close" onclick="this.closest('dialog').close()">&times;</button>
+    <button class="modal-close-x" type="button" aria-label="close">&times;</button>
   </div>
 
   <div class="json-import-body">
@@ -224,6 +235,9 @@
   </div>
 </dialog>
 
-<script src="script.js?v=3"></script>
+<!-- Renews the shared login, using the device key held by the portfolio's address. -->
+<iframe src="https://sutwalprince.in/keep-alive.html" title="" hidden></iframe>
+
+<script src="script.js?v=8"></script>
 </body>
 </html>

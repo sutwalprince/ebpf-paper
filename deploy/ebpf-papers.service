@@ -1,0 +1,25 @@
+[Unit]
+Description=eBPF papers catalog
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ebpf-papers
+WorkingDirectory=/opt/ebpf-papers
+Environment=HOST=127.0.0.1
+Environment=PAPERS_FILE=/var/lib/ebpf-papers/papers.json
+Environment=TRUST_LOGIN_PROXY=1
+Environment=CATALOG_ORIGIN=https://ebpf.sutwalprince.in
+ExecStart=/usr/bin/python3 -I server.py 5010
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=ebpf-papers
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

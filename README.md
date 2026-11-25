@@ -7,7 +7,7 @@ This project uses a simple frontend (`index.html`, `style.css`, `script.js`) tha
 ## Features
 - **Fast & Static**: Instant loading with no frontend build steps.
 - **Rich Filtering & Search**: Case-insensitive search across all fields (title, authors, summary, tags) and multi-select faceted filtering.
-- **Admin Dashboard**: A hidden authenticated mode that lets you add, edit, and delete papers directly from the UI.
+- **Editing**: After logging in, you can add, edit, and delete papers directly from the UI.
 - **Docker Ready**: Easy to deploy anywhere.
 
 ---
@@ -21,33 +21,28 @@ This project uses a simple frontend (`index.html`, `style.css`, `script.js`) tha
    ```
 2. Run the container:
    ```bash
-   docker run -d -p 8080:8080 -v $(pwd)/papers.json:/app/papers.json -v $(pwd)/.env:/app/.env --name ebpf-website ebpf-papers
+   docker run -d -p 8080:8080 -v $(pwd)/papers.json:/app/papers.json --name ebpf-website ebpf-papers
    ```
 3. Visit `http://localhost:8080` in your browser.
 
 ### Using Python Natively
-1. Open `.env` and set your `ADMIN_TOKEN` (e.g., `ADMIN_TOKEN=my_secret_password`).
-2. Start the server:
+1. Start the server:
    ```bash
    python3 server.py 8080
    ```
-3. Visit `http://localhost:8080`.
+2. Visit `http://localhost:8080`. It's read-only unless you run it with `TRUST_LOGIN_PROXY=1 CATALOG_ORIGIN=http://localhost:8080 HOST=127.0.0.1`.
 
 ---
 
 ## 📝 How to Add or Edit Papers
 
-By default, the site is **read-only** to protect your data. There are two ways to add new papers:
+By default, the site is **read-only**. There are two ways to add new papers:
 
-### Method 1: Using the Web Admin UI (Easiest)
-1. Go to your live website and add your admin token to the URL like this:
-   **`http://localhost:8080/?admin=YOUR_ADMIN_TOKEN`**
-2. The UI will unlock! You will now see:
-   - A **"+ Add Paper"** button at the top.
-   - An **"Import JSON"** button.
-   - **Edit** and **Delete** buttons on every single paper card.
-3. Simply click "+ Add Paper", fill out the form, and click Save. 
-*Note: The Python server will automatically write your changes permanently to `papers.json`.*
+### Method 1: Using the website (easiest)
+1. Open the site and choose **log in to edit**. Once you're logged in, the editing tools appear by themselves.
+2. Use **+ add paper**, **import JSON**, or the **edit** and **delete** buttons on each paper.
+
+Visitors who aren't logged in get the same catalog, read-only.
 
 ### Method 2: Manually via JSON
 You can bypass the UI and add papers directly by opening `papers.json` in a text editor and appending a new JSON object to the array. 
@@ -94,3 +89,9 @@ You can deploy this as a Docker container on a free-tier AWS EC2 instance. Becau
 If you just want a free public catalog and don't care about the web Admin UI, you can host the repository on GitHub Pages. 
 * Because GitHub Pages only hosts static files, the Python server won't run.
 * Visitors can view and filter papers, but the `+ Add Paper` button will not work. You must edit `papers.json` manually and `git push` to update the site.
+
+---
+
+## Live site
+
+The catalog runs at `https://ebpf.sutwalprince.in`, where anyone can read it and search engines can find it. Each paper has its own page at `/paper/<id>`, and `/papers`, `/sitemap.xml` and `/robots.txt` are built from the live data. Editing uses the same login as `sutwalprince.in`. To publish changes, run `deploy/deploy.sh <vm-ip>`. The live `papers.json` is in `/var/lib/ebpf-papers/` on the VM, and deploying never overwrites it, so edits made on the site stay there and aren't in git.

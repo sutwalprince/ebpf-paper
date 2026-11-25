@@ -29,7 +29,6 @@ run:
 	docker run -d \
 		-p $(PORT):$(PORT) \
 		-v $$(pwd)/papers.json:/app/papers.json \
-		-v $$(pwd)/.env:/app/.env \
 		--name $(CONTAINER_NAME) \
 		--restart unless-stopped \
 		$(IMAGE_NAME)

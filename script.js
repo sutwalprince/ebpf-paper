@@ -53,15 +53,22 @@ let editingId = null; // null while adding, paper id while editing
 const facetValueEls = {}; // facetKey -> { value -> { li, countEl } }
 
 // ---------------------------------------------------------------------
-// Admin mode — read ?admin=<token> from URL, verify with server
+// Editing tools — shown when logged in. The server enforces this too.
 // ---------------------------------------------------------------------
 let isAdmin = false;
-const adminToken = new URLSearchParams(window.location.search).get("admin") || "";
+// Only web links are allowed on cards, never javascript: or data: addresses.
+function safeUrl(value) {
+  return /^https?:\/\//i.test(String(value ?? "")) ? value : "";
+}
+
+document.querySelectorAll(".modal-close-x").forEach(button => {
+  button.addEventListener("click", () => button.closest("dialog").close());
+});
+document.getElementById("paper-form").addEventListener("submit", event => event.preventDefault());
 
 async function checkAdminStatus() {
-  if (!adminToken) return false;
   try {
-    const res = await fetch(`/api/admin-check?token=${encodeURIComponent(adminToken)}`);
+    const res = await fetch("/api/admin-check", { cache: "no-store" });
     const data = await res.json();
     return data.admin === true;
   } catch {
@@ -69,7 +76,16 @@ async function checkAdminStatus() {
   }
 }
 
+// The hidden login frame says when it has renewed this browser's login, so editing can switch on.
+window.addEventListener("message", async event => {
+  if (event.origin === "https://sutwalprince.in" && event.data === "session-refreshed"
+      && !isAdmin && await checkAdminStatus()) {
+    location.reload();
+  }
+});
+
 function applyAdminVisibility() {
+  document.getElementById("login-link").hidden = isAdmin;
   const adminEls = document.querySelectorAll(".admin-only");
   adminEls.forEach(el => {
     el.style.display = isAdmin ? "" : "none";
@@ -416,7 +432,7 @@ function buildCard(p) {
   const venueLabel = p.venue
     ? `${p.venue}${p.year ? ` \u2019${String(p.year).slice(-2)}` : ""}`
     : (p.year ? String(p.year) : "");
-  const titleHtml = p.links && p.links.paper
+  const titleHtml = safeUrl(p.links?.paper)
     ? `<a href="${escapeAttr(p.links.paper)}" target="_blank" rel="noopener">${escapeHtml(p._title)}</a>`
     : escapeHtml(p._title);
 
@@ -432,9 +448,10 @@ function buildCard(p) {
   }
 
   const linksHtml = [
-    p.links?.paper ? `<a href="${escapeAttr(p.links.paper)}" target="_blank" rel="noopener">paper &#8599;</a>` : "",
-    p.links?.code ? `<a href="${escapeAttr(p.links.code)}" target="_blank" rel="noopener">code &#8599;</a>` : "",
-    p.links?.talk ? `<a href="${escapeAttr(p.links.talk)}" target="_blank" rel="noopener">talk &#8599;</a>` : "",
+    p.id ? `<a href="/paper/${encodeURIComponent(p.id)}">details</a>` : "",
+    safeUrl(p.links?.paper) ? `<a href="${escapeAttr(p.links.paper)}" target="_blank" rel="noopener">paper &#8599;</a>` : "",
+    safeUrl(p.links?.code) ? `<a href="${escapeAttr(p.links.code)}" target="_blank" rel="noopener">code &#8599;</a>` : "",
+    safeUrl(p.links?.talk) ? `<a href="${escapeAttr(p.links.talk)}" target="_blank" rel="noopener">talk &#8599;</a>` : "",
   ].filter(Boolean).join("");
 
   const detailFieldsHtml = DETAIL_FIELDS
@@ -745,7 +762,6 @@ async function persistToServer() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Admin-Token": adminToken,
       },
       body: JSON.stringify(clean, null, 2),
     });
