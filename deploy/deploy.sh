@@ -32,6 +32,9 @@ sudo systemctl daemon-reload
 sudo systemctl enable --quiet ebpf-papers
 sudo systemctl restart ebpf-papers
 
+# On a server whose Nginx is managed from ~/Desktop/my-apps (Authentik in front), that repo owns these
+# files: overwriting them here would undo the Authentik setup. Only a fresh server gets them from here.
+if ! sudo test -f /etc/nginx/MANAGED-BY-MY-APPS; then
 # HTTPS settings are added to this file by Certbot, so only install it the first time.
 if [ ! -f /etc/nginx/sites-available/ebpf-papers ]; then
   sudo install -m 644 nginx.conf /etc/nginx/sites-available/ebpf-papers
@@ -60,6 +63,7 @@ if ! sudo grep -q 'managed by Certbot' /etc/nginx/sites-available/ebpf-papers; t
   else
     echo "HTTPS is not set up yet: $DOMAIN doesn't point to this VM. Add the DNS record and run this again."
   fi
+fi
 fi
 
 sudo rm -rf /etc/ebpf-papers  # the old admin token, no longer used
